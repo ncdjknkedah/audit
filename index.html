@@ -18,6 +18,7 @@
   header p{margin:2px 0 0;font-size:13px;opacity:.85}
   .btn{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:10px 18px;font-weight:bold;font-size:15px;cursor:pointer}
   .btn:disabled{opacity:.6;cursor:wait}
+  #btnpdf{background:#e8eef6}
   main{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
   .meta{font-size:13px;color:var(--muted);margin-bottom:14px}
   .notice{background:var(--amber-bg);border-left:4px solid var(--amber);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:14px}
@@ -60,7 +61,10 @@
     <h1>Status Penghantaran & Semakan Data – Audit Klinikal Pengendalian DM Jenis 2</h1>
     <p>Unit NCD, Jabatan Kesihatan Negeri Kedah · Kitaran Okt–Nov 2026</p>
   </div>
-  <button class="btn" id="btn" onclick="refresh()">⟳ Kemas kini data</button>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="btnpdf" onclick="makePDF()">⤓ Jana laporan PDF</button>
+    <button class="btn" id="btn" onclick="refresh()">⟳ Kemas kini data</button>
+  </div>
 </header>
 <main>
   <div class="meta" id="meta"></div>
@@ -97,10 +101,10 @@
 
 <script>
 /* ===== KONFIGURASI ===== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzctSvn98GB10b2vKTtB50yod5vsOMpyNVGA7MaMlpG3Usbq75o1AekRTepLXL-fTTEHA/exec'; // Tampal URL Web App Apps Script (…/exec) di sini
+const API_URL = ''; /https://script.google.com/macros/s/AKfycbzctSvn98GB10b2vKTtB50yod5vsOMpyNVGA7MaMlpG3Usbq75o1AekRTepLXL-fTTEHA/exec/ Tampal URL Web App Apps Script (…/exec) di sini
 /* ======================== */
 
-const SNAPSHOT = {dikemaskini: Date.parse('2026-12-07T17:50:00+08:00'), rows: [{"daerah": "Baling", "kk": "KK Kampung Lalang", "fms": "Dr Muhamad Alhafiz Ghazali", "status": "Selesai", "sel": 0}, {"daerah": "Baling", "kk": "KK Kuala Ketil", "fms": "Dr Nur Syafiqa Amri", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Baling", "kk": "KK Kupang", "fms": "Dr Norzazalina Samsudin (Ketua FMS Baling)", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Baling", "kk": "KK Parit Panjang", "fms": "Dr Lina Liana Ahmad Adni", "status": "Belum Hantar", "sel": 0}, {"daerah": "Baling", "kk": "KK Tawar", "fms": "Dr Amira Balqis Adnan", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Bandar Baharu", "kk": "KK Bandar Baharu", "fms": "Dr Poh Sherly", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Bandar Baharu", "kk": "KK Lubuk Buntar", "fms": "Dr Nurul Syuhada Samsuri", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Bandar Baharu", "kk": "KK Serdang", "fms": "Dr Khairunnisa Mohd Khathri (Ketua FMS Bandar Baharu)", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kota Setar", "kk": "KK Alor Janggus", "fms": "Dr Helma Asyikin Hassan", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kota Setar", "kk": "KK Bandar Alor Setar", "fms": "Dr Saodah Hashim; Dr Teh When Shin; Dr Farah Hanim Muhamad Fadzil", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kota Setar", "kk": "KK Datuk Kumbar", "fms": "Dr Nang Juniza Nik Zahari", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kota Setar", "kk": "KK Jalan Putra", "fms": "Dr Teh Chin Mey; Dr Siti Fatimhuda Roslee; Dr Artini Abidin", "status": "Perlu Semakan Semula Data", "sel": 9}, {"daerah": "Kota Setar", "kk": "KK Kota Sarang Semut", "fms": "Dr Loh Shin Yee", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Kota Setar", "kk": "KK Kuala Kedah", "fms": "Dr Fazlin Suhana Othman", "status": "Selesai", "sel": 0}, {"daerah": "Kota Setar", "kk": "KK Langgar", "fms": "Dr Noor Liani Harun", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Kota Setar", "kk": "KK Pokok Sena", "fms": "Dr Mohd Firdaus Abu Bakar", "status": "Perlu Semakan Semula Data", "sel": 3}, {"daerah": "Kota Setar", "kk": "KK Simpang Empat", "fms": "Dr Aliffitri Ali Zohor Ali", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Kota Setar", "kk": "KK Simpang Kuala", "fms": "Dr Mahani Kamaruddin (Ketua FMS Kota Setar)", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Bandar Sungai Petani", "fms": "Dr Norazlin Zainuddin", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kuala Muda", "kk": "KK Bedong", "fms": "Dr Noriza Wahab", "status": "Perlu Semakan Semula Data", "sel": 17}, {"daerah": "Kuala Muda", "kk": "KK Bukit Selambau", "fms": "Dr Tanusha Nathan", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kuala Muda", "kk": "KK Kota Kuala Muda", "fms": "Dr Nor Iryani Mahd Nor", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kuala Muda", "kk": "KK Merbok", "fms": "Dr Aimi Musfirah Ahmad Munir", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kuala Muda", "kk": "KK Sungai Lalang", "fms": "Dr Haniza Hashim", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Sungai Pasir", "fms": "Dr Suriani Akbar Abdul Halim", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Taman Intan", "fms": "Dr Zamri Mansor (Ketua FMS Kuala Muda & Negeri Kedah)", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kubang Pasu", "kk": "KK Air Hitam", "fms": "Dr Idora Ibrahim", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Banai", "fms": "Dr Siti Nurfazeah Musa", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Changlun", "fms": "Dr Syamimi Nadiah A Wahab", "status": "Perlu Semakan Semula Data", "sel": 1}, {"daerah": "Kubang Pasu", "kk": "KK Kepala Batas", "fms": "Dr Wan Wahida Wan Mohd Zohdi", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Kodiang", "fms": "Dr Asma Amaran", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Tunjang", "fms": "Dr Azniza Muhamad Radzi", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Karangan", "fms": "Dr Noor Nazeerah Halil Abdul Razak", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Kulim", "fms": "Dr Abdul Jamil Ahmad (Ketua FMS Kulim); Dr Raihan Abd Aziz; Dr Mages Sivasamy", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Lunas", "fms": "Dr Shakiroh Abdul Mokti", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Kulim", "kk": "KK Merbau Pulas", "fms": "Dr Anis Farhanah Abdul Rahim", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kulim", "kk": "KK Padang Serai", "fms": "Dr Sarah Nur Alya Mohd Sofian; Dr Nurhidayah Ahmad Tajudin", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kulim", "kk": "KK Taman Selasih", "fms": "Dr Shakirah Ismail", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Langkawi", "kk": "KK Ayer Hangat", "fms": "Dr Nurul Syuhada Samsuri", "status": "Selesai", "sel": 0}, {"daerah": "Langkawi", "kk": "KK Kuah", "fms": "Dr Azeanty Ahmad (Ketua FMS Langkawi); Dr Nurul Aini Abdullah", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Langkawi", "kk": "KK Padang Mat Sirat", "fms": "Dr Sharnitha J. Munusamy", "status": "Perlu Semakan Semula Data", "sel": 9}, {"daerah": "Padang Terap", "kk": "KK Lubuk Merbau", "fms": "Dr Abu Bakar Mohd Yusof", "status": "Selesai", "sel": 0}, {"daerah": "Padang Terap", "kk": "KK Naka", "fms": "Dr Siti Khadijah Ismail", "status": "Selesai", "sel": 0}, {"daerah": "Padang Terap", "kk": "KK Pedu", "fms": "Dr Shaidatul Hidayah Samsudin", "status": "Selesai", "sel": 0}, {"daerah": "Pendang", "kk": "KK Kubur Panjang", "fms": "Dr Malai A/P Ah Yan", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Pendang", "kk": "KK Pendang", "fms": "Dr Mohd Shahriman Ahmad Fuat (Ketua FMS Pendang)", "status": "Selesai", "sel": 0}, {"daerah": "Pendang", "kk": "KK Sungai Tiang", "fms": "Dr Haridharan Veerasamy", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Sik", "kk": "KK Gulau", "fms": "Dr Maizatul Syamemy Mohamad Noor", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Sik", "kk": "KK Jeniang", "fms": "Dr Siti Nurhidayah Pazil", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Sik", "kk": "KK Kampung Betong", "fms": "Dr Tan Weng Kang", "status": "Selesai", "sel": 0}, {"daerah": "Yan", "kk": "KK Guar Chempedak", "fms": "Dr Goh Lin Xiang (Ketua FMS Yan)", "status": "Perlu Semakan Semula Data", "sel": 15}, {"daerah": "Yan", "kk": "KK Sungai Limau Dalam", "fms": "Dr Gunasegaran Shunmugam", "status": "Perlu Semakan Semula Data", "sel": 4}]};
+const SNAPSHOT = {dikemaskini: Date.parse('2026-12-07T20:20:00+08:00'), rows: [{"daerah": "Baling", "kk": "KK Kampung Lalang", "fms": "Dr Muhamad Alhafiz Ghazali", "status": "Selesai", "sel": 0}, {"daerah": "Baling", "kk": "KK Kuala Ketil", "fms": "Dr Nur Syafiqa Amri", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Baling", "kk": "KK Kupang", "fms": "Dr Norzazalina Samsudin (Ketua FMS Baling)", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Baling", "kk": "KK Parit Panjang", "fms": "Dr Lina Liana Ahmad Adni", "status": "Selesai", "sel": 0}, {"daerah": "Baling", "kk": "KK Tawar", "fms": "Dr Amira Balqis Adnan", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Bandar Baharu", "kk": "KK Bandar Baharu", "fms": "Dr Poh Sherly", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Bandar Baharu", "kk": "KK Lubuk Buntar", "fms": "Dr Nurul Syuhada Samsuri", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Bandar Baharu", "kk": "KK Serdang", "fms": "Dr Khairunnisa Mohd Khathri (Ketua FMS Bandar Baharu)", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kota Setar", "kk": "KK Alor Janggus", "fms": "Dr Helma Asyikin Hassan", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kota Setar", "kk": "KK Bandar Alor Setar", "fms": "Dr Saodah Hashim; Dr Teh When Shin; Dr Farah Hanim Muhamad Fadzil", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kota Setar", "kk": "KK Datuk Kumbar", "fms": "Dr Nang Juniza Nik Zahari", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kota Setar", "kk": "KK Jalan Putra", "fms": "Dr Teh Chin Mey; Dr Siti Fatimhuda Roslee; Dr Artini Abidin", "status": "Perlu Semakan Semula Data", "sel": 9}, {"daerah": "Kota Setar", "kk": "KK Kota Sarang Semut", "fms": "Dr Loh Shin Yee", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Kota Setar", "kk": "KK Kuala Kedah", "fms": "Dr Fazlin Suhana Othman", "status": "Selesai", "sel": 0}, {"daerah": "Kota Setar", "kk": "KK Langgar", "fms": "Dr Noor Liani Harun", "status": "Perlu Semakan Semula Data", "sel": 4}, {"daerah": "Kota Setar", "kk": "KK Pokok Sena", "fms": "Dr Mohd Firdaus Abu Bakar", "status": "Perlu Semakan Semula Data", "sel": 3}, {"daerah": "Kota Setar", "kk": "KK Simpang Empat", "fms": "Dr Aliffitri Ali Zohor Ali", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Kota Setar", "kk": "KK Simpang Kuala", "fms": "Dr Mahani Kamaruddin (Ketua FMS Kota Setar)", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Bandar Sungai Petani", "fms": "Dr Norazlin Zainuddin", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kuala Muda", "kk": "KK Bedong", "fms": "Dr Noriza Wahab", "status": "Perlu Semakan Semula Data", "sel": 17}, {"daerah": "Kuala Muda", "kk": "KK Bukit Selambau", "fms": "Dr Tanusha Nathan", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kuala Muda", "kk": "KK Kota Kuala Muda", "fms": "Dr Nor Iryani Mahd Nor", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kuala Muda", "kk": "KK Merbok", "fms": "Dr Aimi Musfirah Ahmad Munir", "status": "Perlu Semakan Semula Data", "sel": 5}, {"daerah": "Kuala Muda", "kk": "KK Sungai Lalang", "fms": "Dr Haniza Hashim", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Sungai Pasir", "fms": "Dr Suriani Akbar Abdul Halim", "status": "Selesai", "sel": 0}, {"daerah": "Kuala Muda", "kk": "KK Taman Intan", "fms": "Dr Zamri Mansor (Ketua FMS Kuala Muda & Negeri Kedah)", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kubang Pasu", "kk": "KK Air Hitam", "fms": "Dr Idora Ibrahim", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Banai", "fms": "Dr Siti Nurfazeah Musa", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Changlun", "fms": "Dr Syamimi Nadiah A Wahab", "status": "Perlu Semakan Semula Data", "sel": 1}, {"daerah": "Kubang Pasu", "kk": "KK Kepala Batas", "fms": "Dr Wan Wahida Wan Mohd Zohdi", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Kodiang", "fms": "Dr Asma Amaran", "status": "Selesai", "sel": 0}, {"daerah": "Kubang Pasu", "kk": "KK Tunjang", "fms": "Dr Azniza Muhamad Radzi", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Karangan", "fms": "Dr Noor Nazeerah Halil Abdul Razak", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Kulim", "fms": "Dr Abdul Jamil Ahmad (Ketua FMS Kulim); Dr Raihan Abd Aziz; Dr Mages Sivasamy", "status": "Selesai", "sel": 0}, {"daerah": "Kulim", "kk": "KK Lunas", "fms": "Dr Shakiroh Abdul Mokti", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Kulim", "kk": "KK Merbau Pulas", "fms": "Dr Anis Farhanah Abdul Rahim", "status": "Perlu Semakan Semula Data", "sel": 11}, {"daerah": "Kulim", "kk": "KK Padang Serai", "fms": "Dr Sarah Nur Alya Mohd Sofian; Dr Nurhidayah Ahmad Tajudin", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Kulim", "kk": "KK Taman Selasih", "fms": "Dr Shakirah Ismail", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Langkawi", "kk": "KK Ayer Hangat", "fms": "Dr Nurul Syuhada Samsuri", "status": "Selesai", "sel": 0}, {"daerah": "Langkawi", "kk": "KK Kuah", "fms": "Dr Azeanty Ahmad (Ketua FMS Langkawi); Dr Nurul Aini Abdullah", "status": "Perlu Semakan Semula Data", "sel": 6}, {"daerah": "Langkawi", "kk": "KK Padang Mat Sirat", "fms": "Dr Sharnitha J. Munusamy", "status": "Perlu Semakan Semula Data", "sel": 9}, {"daerah": "Padang Terap", "kk": "KK Lubuk Merbau", "fms": "Dr Abu Bakar Mohd Yusof", "status": "Selesai", "sel": 0}, {"daerah": "Padang Terap", "kk": "KK Naka", "fms": "Dr Siti Khadijah Ismail", "status": "Selesai", "sel": 0}, {"daerah": "Padang Terap", "kk": "KK Pedu", "fms": "Dr Shaidatul Hidayah Samsudin", "status": "Selesai", "sel": 0}, {"daerah": "Pendang", "kk": "KK Kubur Panjang", "fms": "Dr Malai A/P Ah Yan", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Pendang", "kk": "KK Pendang", "fms": "Dr Mohd Shahriman Ahmad Fuat (Ketua FMS Pendang)", "status": "Selesai", "sel": 0}, {"daerah": "Pendang", "kk": "KK Sungai Tiang", "fms": "Dr Haridharan Veerasamy", "status": "Perlu Semakan Semula Data", "sel": 8}, {"daerah": "Sik", "kk": "KK Gulau", "fms": "Dr Maizatul Syamemy Mohamad Noor", "status": "Perlu Semakan Semula Data", "sel": 10}, {"daerah": "Sik", "kk": "KK Jeniang", "fms": "Dr Siti Nurhidayah Pazil", "status": "Perlu Semakan Semula Data", "sel": 2}, {"daerah": "Sik", "kk": "KK Kampung Betong", "fms": "Dr Tan Weng Kang", "status": "Selesai", "sel": 0}, {"daerah": "Yan", "kk": "KK Guar Chempedak", "fms": "Dr Goh Lin Xiang (Ketua FMS Yan)", "status": "Perlu Semakan Semula Data", "sel": 15}, {"daerah": "Yan", "kk": "KK Sungai Limau Dalam", "fms": "Dr Gunasegaran Shunmugam", "status": "Perlu Semakan Semula Data", "sel": 4}]};
 const ORDER = ['Baling','Bandar Baharu','Kota Setar','Kuala Muda','Kubang Pasu','Kulim','Langkawi','Padang Terap','Pendang','Sik','Yan'];
 const ST = {'Belum Hantar':'red','Perlu Semakan Semula Data':'amber','Selesai':'green'};
 let DATA = null;
@@ -159,7 +163,7 @@ function renderList(){
 async function load(action, round){
   const btn = document.getElementById('btn');
   btn.disabled = true;
-  notice(`<span class="spin"></span>${action ? 'Mengimbas fail dalam folder audit… (boleh ambil 1–5 minit)' : 'Memuatkan data…'}`);
+  notice(`<span class="spin"></span>${action ? 'Mengimbas fail dalam folder audit… (kira-kira 1 minit)' : 'Memuatkan data…'}`);
   try {
     const r = await fetch(API_URL + (action ? '?action=refresh&t=' + Date.now() : '?t=' + Date.now()));
     DATA = await r.json();
@@ -172,12 +176,86 @@ async function load(action, round){
   } finally { btn.disabled = false; }
 }
 
+/* ===== LAPORAN PDF (A4) – dicetak melalui "Save as PDF" pelayar, tiada pustaka luar ===== */
+function reportHTML(){
+  const rows = DATA.rows, n = rows.length;
+  const cnt = s => rows.filter(r => r.status === s).length;
+  const sel = cnt('Selesai'), per = cnt('Perlu Semakan Semula Data'), bel = cnt('Belum Hantar'), hantar = n - bel;
+  const sCells = rows.reduce((a, r) => a + (r.sel || 0), 0);
+  const pct = (a, b) => b ? (a * 100 / b).toFixed(1) + '%' : '–';
+  const ds = ORDER.filter(d => rows.some(r => r.daerah === d));
+  const dist = ds.map(d => {
+    const rr = rows.filter(r => r.daerah === d), k = rr.length;
+    const a = rr.filter(r => r.status === 'Selesai').length, b = rr.filter(r => r.status === 'Perlu Semakan Semula Data').length, c = rr.filter(r => r.status === 'Belum Hantar').length;
+    return `<tr><td class="l">${esc(d)}</td><td>${k}</td><td>${c||'–'}</td><td>${b||'–'}</td><td>${a||'–'}</td><td>${pct(k-c,k)}</td><td>${pct(a,k)}</td></tr>`;
+  }).join('');
+  const rank = { 'Belum Hantar': 0, 'Perlu Semakan Semula Data': 1 };
+  const pend = rows.filter(r => r.status !== 'Selesai')
+    .sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2) || ORDER.indexOf(a.daerah) - ORDER.indexOf(b.daerah) || a.kk.localeCompare(b.kk));
+  const pendRows = pend.map((r, i) => `<tr><td>${i+1}</td><td class="l">${esc(r.daerah)}</td><td class="l">${esc(r.kk.replace(/^KK /,''))}</td><td class="l">${esc(r.fms)}</td><td class="st ${ST[r.status]||''}">${r.status==='Perlu Semakan Semula Data'?'Perlu semakan semula':esc(r.status)}</td><td>${r.sel||'–'}</td></tr>`).join('');
+  const done = ds.map(d => { const k = rows.filter(r => r.daerah === d && r.status === 'Selesai').map(r => esc(r.kk.replace(/^KK /,''))); return k.length ? `<b>${esc(d)}:</b> ${k.join(', ')}` : ''; }).filter(Boolean).join('. ');
+  return `<!DOCTYPE html><html lang="ms"><head><meta charset="UTF-8"><title>Laporan Status Audit DM 2026</title><style>
+  @page{size:A4;margin:14mm 14mm 16mm}
+  *{box-sizing:border-box} body{font-family:Arial,Helvetica,sans-serif;color:#1d2939;font-size:10.5pt;margin:0}
+  .hd{background:#1f3a5f;color:#fff;padding:9px 12px;border-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .hd .o{font-size:8pt;letter-spacing:.3px;opacity:.9} .hd h1{font-size:14pt;margin:3px 0 2px} .hd .s{font-size:8.5pt;opacity:.9}
+  .meta{font-size:8.5pt;color:#555;margin:6px 0 8px}
+  .cards{display:flex;gap:6px;margin-bottom:8px}
+  .c{flex:1;border:1px solid #dde1e6;border-radius:4px;padding:6px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .c .l{font-size:8pt;color:#555} .c .v{font-size:17pt;font-weight:bold;line-height:1.2} .c .x{font-size:7.5pt;color:#555}
+  .c.red{background:#fdecea} .c.amber{background:#fff4dc} .c.green{background:#e6f4ec}
+  .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar span{display:block;height:100%} .g{background:#1e7b45} .a{background:#e0a030} .r{background:#c0392b}
+  .lg{font-size:8pt;color:#555;margin:3px 0 10px}
+  h2{font-size:11pt;margin:12px 0 5px;color:#1f3a5f}
+  table{width:100%;border-collapse:collapse;font-size:9pt;page-break-inside:auto} tr{page-break-inside:avoid}
+  th{background:#1f3a5f;color:#fff;padding:4px 5px;font-weight:bold;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  td{border:1px solid #dde1e6;padding:3px 5px;text-align:center} td.l,th.l{text-align:left}
+  tr.tot td{font-weight:bold;background:#f0f2f5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  td.st{white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact} td.st.red{background:#fdecea} td.st.amber{background:#fff4dc}
+  thead{display:table-header-group}
+  .done{font-size:9pt;line-height:1.45;text-align:justify}
+  .note{font-size:7.5pt;color:#666;margin-top:10px;border-top:1px solid #dde1e6;padding-top:5px;text-align:justify}
+  </style></head><body>
+  <div class="hd"><div class="o">KEMENTERIAN KESIHATAN MALAYSIA · JABATAN KESIHATAN NEGERI KEDAH · UNIT NCD</div>
+  <h1>Laporan Status Audit Klinikal Pengendalian DM Jenis 2, 2026</h1><div class="s">Status penghantaran dan semakan data oleh FMS · Kitaran Okt–Nov 2026</div></div>
+  <div class="meta">Data dikemas kini: <b>${fmt(DATA.dikemaskini)}</b> &nbsp;·&nbsp; Laporan dijana: ${fmt(Date.now())}</div>
+  <div class="cards">
+    <div class="c"><div class="l">KK dijangka</div><div class="v">${n}</div><div class="x">KK yang ada FMS</div></div>
+    <div class="c"><div class="l">Sudah hantar</div><div class="v">${hantar}</div><div class="x">${pct(hantar,n)}</div></div>
+    <div class="c red"><div class="l">Belum hantar</div><div class="v">${bel}</div><div class="x">${pct(bel,n)}</div></div>
+    <div class="c amber"><div class="l">Perlu semakan semula</div><div class="v">${per}</div><div class="x">${sCells} sel kuning</div></div>
+    <div class="c green"><div class="l">Selesai</div><div class="v">${sel}</div><div class="x">${pct(sel,n)} sedia dianalisis</div></div>
+  </div>
+  <div class="bar"><span class="g" style="width:${sel*100/n}%"></span><span class="a" style="width:${per*100/n}%"></span><span class="r" style="width:${bel*100/n}%"></span></div>
+  <div class="lg">■ Selesai ${sel} &nbsp; ■ Perlu semakan semula ${per} &nbsp; ■ Belum hantar ${bel}</div>
+  <h2>1. Ringkasan mengikut daerah</h2>
+  <table><thead><tr><th class="l">Daerah</th><th>Jumlah KK</th><th>Belum hantar</th><th>Perlu semakan</th><th>Selesai</th><th>% Hantar</th><th>% Selesai</th></tr></thead>
+  <tbody>${dist}<tr class="tot"><td class="l">JUMLAH</td><td>${n}</td><td>${bel||'–'}</td><td>${per||'–'}</td><td>${sel||'–'}</td><td>${pct(hantar,n)}</td><td>${pct(sel,n)}</td></tr></tbody></table>
+  <h2>2. KK yang memerlukan tindakan (${pend.length})</h2>
+  ${pend.length ? `<table><thead><tr><th>Bil</th><th class="l">Daerah</th><th class="l">Klinik Kesihatan</th><th class="l">FMS</th><th>Status</th><th>Sel</th></tr></thead><tbody>${pendRows}</tbody></table>` : '<p>Semua KK telah selesai. Tiada tindakan diperlukan.</p>'}
+  <h2>3. KK yang telah selesai (${sel})</h2>
+  <div class="done">${done || '–'}.</div>
+  <div class="note">Definisi status: <b>Belum hantar</b> – tiada fail CADM 2026 dalam folder audit. <b>Perlu semakan semula</b> – masih ada sel bertanda kuning yang perlu disahkan atau dibetulkan oleh FMS ("Sel" = bilangan sel kuning). <b>Selesai</b> – tiada lagi sel kuning; data sedia untuk analisis. Dijana daripada Dashboard Status Audit DM 2026, Unit NCD JKN Kedah.</div>
+  </body></html>`;
+}
+
+function makePDF(){
+  if (!DATA) return;
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  const d = f.contentWindow.document; d.open(); d.write(reportHTML()); d.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 2000); }, 300);
+  notice('Tetingkap cetak dibuka. Pilih <b>Destination: Save as PDF</b> dan saiz kertas <b>A4</b>, kemudian tekan <b>Save</b>.');
+}
+
 function refresh(){
   if (!API_URL) { notice('API belum disambungkan. Tampal URL Web App dalam pemboleh ubah <b>API_URL</b> (lihat README).', true); return; }
   load('refresh');
 }
 
-if (API_URL) load(); else { DATA = SNAPSHOT; render(); notice('Paparan ini menggunakan <b>snapshot 7 Dis 2026, 5:50 ptg</b>. Sambungkan API (lihat README) untuk kemas kini masa nyata.'); }
+if (API_URL) load(); else { DATA = SNAPSHOT; render(); notice('Paparan ini menggunakan <b>snapshot 7 Dis 2026, 8:20 mlm</b>. Sambungkan API (lihat README) untuk kemas kini masa nyata.'); }
 </script>
 </body>
 </html>
