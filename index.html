@@ -49,6 +49,8 @@
   .mini{width:140px}
   .tbl-wrap{overflow-x:auto}
   a{color:#1a5fb4}
+  a.plink{text-decoration:none;color:var(--amber);font-size:12px;white-space:nowrap}
+  a.plink:hover .pill{outline:2px solid #e0a030}
   .small{font-size:12px;color:var(--muted)}
   .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--navy);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:6px}
   @keyframes s{to{transform:rotate(360deg)}}
@@ -95,7 +97,7 @@
       </select>
     </div>
     <div class="tbl-wrap"><table id="list"></table></div>
-    <p class="small">"Sel belum disemak" = bilangan sel berwarna kuning yang masih ada dalam fail CADM. KK dikira Selesai apabila tiada lagi sel kuning.</p>
+    <p class="small">Klik label <b>Perlu Semakan Semula Data ↗</b> untuk membuka fail CADM KK tersebut. "Sel belum disemak" = bilangan sel berwarna kuning yang masih ada dalam fail CADM. KK dikira Selesai apabila tiada lagi sel kuning.</p>
   </div>
 </main>
 
@@ -153,8 +155,9 @@ function renderList(){
     .sort((a,b) => ORDER.indexOf(a.daerah)-ORDER.indexOf(b.daerah) || (rank[a.status]??3)-(rank[b.status]??3) || a.kk.localeCompare(b.kk));
   let h = `<tr><th>Daerah</th><th>Klinik Kesihatan</th><th>FMS</th><th>Status</th><th class="n">Sel belum disemak</th><th>Fail dikemas kini</th><th>Catatan</th></tr>`;
   rows.forEach(r => {
-    const kk = r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.kk)}</a>` : esc(r.kk);
-    h += `<tr><td>${esc(r.daerah)}</td><td>${kk}</td><td>${esc(r.fms)}</td><td>${pill(r.status)}</td><td class="n">${r.sel ? r.sel : (r.status==='Selesai'?'0':'–')}</td><td class="small">${fmt(r.dikemaskini)}</td><td class="small">${esc(r.catatan||'')}</td></tr>`;
+    const st = (r.url && r.status === 'Perlu Semakan Semula Data')
+      ? `<a class="plink" href="${esc(r.url)}" target="_blank" rel="noopener" title="Buka fail CADM ${esc(r.kk)}">${pill(r.status)} ↗</a>` : pill(r.status);
+    h += `<tr><td>${esc(r.daerah)}</td><td>${esc(r.kk)}</td><td>${esc(r.fms)}</td><td>${st}</td><td class="n">${r.sel ? r.sel : (r.status==='Selesai'?'0':'–')}</td><td class="small">${fmt(r.dikemaskini)}</td><td class="small">${esc(r.catatan||'')}</td></tr>`;
   });
   if (!rows.length) h += `<tr><td colspan="7" class="small">Tiada padanan.</td></tr>`;
   document.getElementById('list').innerHTML = h;
